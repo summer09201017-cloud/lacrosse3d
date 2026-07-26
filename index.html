@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#121828" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%92%3C/text%3E%3C/svg%3E" />
+    <title>3D 袋棍球 Lacrosse 3D</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <canvas id="gameCanvas" aria-label="3D 袋棍球遊戲畫面"></canvas>
+
+      <!-- 記分表(正規計分:全倒/補中加成,學算數) -->
+      <div class="score-sheet" id="scoreSheet" hidden></div>
+
+      <div class="power-panel" id="powerPanel" hidden>
+        <span id="powerLabel">力道</span>
+        <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+      </div>
+
+      <div class="message-ribbon" id="statusMessage">選擇模式後開始比賽。</div>
+      <div class="commentary-bar" id="commentaryBar" hidden></div>
+      <div class="goal-flash" id="strikeFlash" hidden>進球!</div>
+
+      <div class="touch-controls" id="touchControls">
+        <button id="touchLeft" class="touch-action alt">←</button>
+        <button id="touchRight" class="touch-action alt">→</button>
+        <button id="touchRoll" class="touch-action">按住蓄力射門</button>
+        <button id="btnLob" class="touch-action" hidden>打飛球・過頂 (L)</button>
+        <button id="btnDiveL" class="touch-action alt" hidden>⬅ 向左飛撲 (A)</button>
+        <button id="btnDiveUL" class="touch-action alt" hidden>↖ 向左上飛撲 (Q)</button>
+        <button id="btnDiveUp" class="touch-action alt" hidden>⬆ 向上飛撲 (W)</button>
+        <button id="btnSpread" class="touch-action alt" hidden>🙌 張開雙手 (S)</button>
+        <button id="btnDiveUR" class="touch-action alt" hidden>↗ 向右上飛撲 (E)</button>
+        <button id="btnDiveR" class="touch-action alt" hidden>向右飛撲 (D) ➡</button>
+      </div>
+
+      <div class="hud-buttons">
+        <button id="menuButton">選單</button>
+        <button id="audioButton">音效開啟</button>
+        <button id="cameraButton">視角</button>
+      </div>
+
+      <div class="overlay-shell" id="matchOverlay">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">比賽結束</p>
+          <h2 id="overlayTitle">—</h2>
+          <p id="overlayText">—</p>
+          <div class="overlay-actions">
+            <button id="overlayMenuButton">回選單</button>
+            <button id="overlayReplayButton">再來一場</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-screen visible" id="homeScreen">
+        <div class="home-card">
+          <p class="home-eyebrow">LACROSSE 3D・LA 2028 新項目</p>
+          <h1>3D 袋棍球</h1>
+          <p class="home-sub">射門+撲救的攻防對決——瞄死角、抓時機,一桿定勝負!</p>
+
+          <div class="mode-grid" id="modeCardGrid">
+            <button class="mode-card selected" data-mode="solo">
+              <strong>🏒 單人練習</strong><span>射門練習,挑戰守門機器人</span>
+            </button>
+            <button class="mode-card" data-mode="vsai">
+              <strong>🤖 對戰 AI</strong><span>輪流射門+換邊守門,進球多者勝</span>
+            </button>
+            <button class="mode-card" data-mode="duel2p">
+              <strong>👥 雙人同機</strong><span>輪流射門,課間分組神器</span>
+            </button>
+          </div>
+
+          <div class="home-row">
+            <label for="framesSelect">每人球數</label>
+            <select id="framesSelect">
+              <option value="3">3 球（快速）</option>
+              <option value="5" selected>5 球（課間）</option>
+              <option value="7">7 球（正規）</option>
+            </select>
+            <label for="difficultySelect">AI 難度</label>
+            <select id="difficultySelect">
+              <option value="kids">幼兒（超簡單）</option>
+              <option value="child">兒童（簡單）</option>
+              <option value="easy" selected>入門</option>
+              <option value="normal">標準</option>
+              <option value="hard">職業</option>
+            </select>
+            <label for="audioSelect">音效</label>
+            <select id="audioSelect">
+              <option value="on" selected>開啟</option>
+              <option value="off">靜音</option>
+            </select>
+          </div>
+
+          <p class="home-hint">進攻:A/D(或 ←→)移位、W/S 調角度,按住空白鍵蓄力、放開射門——瞄準球門死角!防守:輪到對手射門時,用 <b>A/D 左右移動守門員</b>把球擋下來。側板會反彈,可以打折射球!進球多者勝。</p>
+          <button class="start-button" id="startMatchButton">開始比賽</button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+    <script>
+// play-stats 打點(雙平台版:CF Pages/Netlify 都會打;只擋本機開發)
+window.psPing = function (suffix, t) {
+  try {
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) return;
+    var q = 'g=lacrosse3d' + (suffix || '') + (t != null ? '&t=' + Math.round(t) : '');
+    navigator.sendBeacon?.('https://hfpc-play-stats.summer09201017.workers.dev/api/ping?' + q);
+  } catch (_) {}
+};
+window.psPing('');
+</script>
+
+<script>
+// ← 返回大廳(skill back-to-lobby-button):孩子卡住要能離開。DOM 疊在畫面上,不畫進 canvas。
+// 退出 ≠ 過關:這裡只導頁,絕不呼叫 onComplete。嵌入時先讓宿主處理。
+(function () {
+  var LOBBY = 'https://hfpc-olympics.summer09201017.workers.dev';
+  function go() {
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    if (window.parent && window.parent !== window) {          // 嵌入:交給宿主收掉關卡視窗
+      try { window.parent.postMessage({ type: 'hfpc-exit' }, '*'); } catch (e) {}
+      if (history.length > 1) { history.back(); return; }
+    }
+    location.href = LOBBY;
+  }
+  function add() {
+    if (document.querySelector('[data-hfpc-lobby]')) return;
+    var b = document.createElement('button');
+    b.textContent = '← 返回大廳';
+    b.setAttribute('aria-label', '返回大廳');
+    b.setAttribute('data-hfpc-lobby', '1');
+    b.style.cssText = 'position:fixed;z-index:2147483000;' +
+      'top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));' +
+      'min-width:44px;min-height:44px;padding:9px 14px;border:0;border-radius:12px;' +
+      'font:600 15px/1.2 system-ui,"Microsoft JhengHei",sans-serif;' +
+      'background:rgba(0,0,0,.58);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent';
+    b.addEventListener('click', go);
+    (document.body || document.documentElement).appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+</script>
+
+<script>
+// 🎵 背景音樂(BGM 百曲庫 0726,skill procedural-bgm):零音檔 Web Audio。
+// 曲子由站名雜湊決定=全艦隊每站不同首;有關卡的遊戲可呼叫 window.hfpcBgmLevel(n) 換曲。
+// 音域 330Hz+/音量經 AnalyserNode 校正(手機喇叭放不出 500Hz 以下——0726 實測)。
+(function () {
+  var SITE = 'lacrosse3d';
+  var muted = false; try { muted = localStorage.getItem('bgm-muted') === '1'; } catch (e) {}
+  var ctx = null, timer = 0, step = 0, cur = null, started = false;
+  function variant(lv) {
+    var SC = [[523.25,587.33,659.25,783.99,880],[440,523.25,587.33,659.25,783.99],[392,440,493.88,587.33,659.25],[349.23,392,440,523.25,587.33],[587.33,659.25,739.99,880,987.77],[329.63,392,440,493.88,587.33],[466.16,523.25,587.33,698.46,783.99],[415.3,466.16,554.37,622.25,739.99]];
+    var PT = [[0,1,2,3,4,3,2,1],[0,2,4,2,1,3,2,0],[4,3,2,1,0,1,2,3],[0,0,2,2,4,4,2,-1],[0,2,1,3,2,4,3,-1],[4,2,0,2,4,2,1,0],[0,3,1,4,2,0,3,-1],[2,4,2,0,1,3,4,2]];
+    var x = 2166136261, s = SITE + '|' + (lv || 1);
+    for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0 }
+    var mul = [1, 1.122, 0.891][(x >>> 13) % 3];
+    var sc = SC[x % 8].map(function (f) { return f * mul });
+    var p = PT[(x >>> 3) % 8].concat(PT[(x >>> 6) % 8]);
+    var wave = ['triangle', 'square', 'sine'][(x >>> 11) % 3];
+    return { mel: p.map(function (i) { return i < 0 ? 0 : sc[i] }),
+             bass: [0,0,3,3,4,4,3,3,0,0,3,3,4,4,0,0].map(function (i) { return sc[i] / 2 }),
+             wave: wave, vol: wave === 'square' ? 0.2 : wave === 'sine' ? 0.42 : 0.32,
+             ms: [190, 220, 250, 290][(x >>> 9) % 4] };
+  }
+  function blip(f, dur, type, vol) {
+    if (muted || !ctx) return;
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  function tick() {
+    if (muted || !cur) return;
+    var i = step % 16;
+    if (cur.bass[i]) blip(cur.bass[i], cur.ms / 1000 * 1.8, 'sine', 0.02);
+    if (step % 2 === 0) { var mf = cur.mel[(step / 2) % 16 | 0]; if (mf) blip(mf, cur.ms / 1000 * 1.7, cur.wave, cur.vol); }
+    step++;
+  }
+  window.hfpcBgmLevel = function (lv) { cur = variant(lv); step = 0; if (timer) { clearInterval(timer); timer = setInterval(tick, cur.ms); } };
+  function start() {
+    if (started || muted) return; started = true;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    cur = cur || variant(1);
+    timer = setInterval(tick, cur.ms);
+  }
+  addEventListener('pointerdown', function () { start(); try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; try { document.hidden ? ctx.suspend() : ctx.resume(); } catch (e) {} });
+  // 🎵 靜音鈕(放「← 返回大廳」鈕下方,同一套視覺)
+  function addBtn() {
+    if (document.querySelector('[data-hfpc-bgm]')) return;
+    var b = document.createElement('button');
+    b.textContent = muted ? '🔇' : '🎵';
+    b.setAttribute('aria-label', '開關背景音樂');
+    b.setAttribute('data-hfpc-bgm', '1');
+    b.style.cssText = 'position:fixed;z-index:2147483000;' +
+      'top:calc(60px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));' +
+      'min-width:44px;min-height:44px;border:0;border-radius:12px;font-size:17px;' +
+      'background:rgba(0,0,0,.58);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent';
+    b.addEventListener('click', function () {
+      muted = !muted;
+      try { localStorage.setItem('bgm-muted', muted ? '1' : '0'); } catch (e) {}
+      b.textContent = muted ? '🔇' : '🎵';
+      if (!muted) start();
+    });
+    (document.body || document.documentElement).appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+})();
+</script>
+</body>
+</html>
