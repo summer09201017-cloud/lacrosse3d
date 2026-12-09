@@ -260,7 +260,7 @@ window.psPing('');
 
 <!-- 🏷 版本號徽章(0831 VT1 批次;game-must-haves 第七件)。
      ★ 本站沒有 sw.js ⇒ 靜態版號:改版時要手動 bump 這行(vN+日期)。 -->
-<div id="appVerBadge" style="position:fixed;right:6px;bottom:4px;font-size:11px;line-height:1;opacity:.55;z-index:2147483000;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-family:system-ui,sans-serif">🏷️ 版本 v4(2026-12-09)</div>
+<div id="appVerBadge" style="position:fixed;right:6px;bottom:4px;font-size:11px;line-height:1;opacity:.55;z-index:2147483000;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-family:system-ui,sans-serif">🏷️ 版本 v5(2026-12-09)</div>
 <!-- 🏷 改版簡歷(VT2 2026-09-16 補齊 game-must-haves ⑦ 的下半件)。
      徽章只回答「我開到哪一版」,這一份回答「每一版做了什麼」——寫給家長與老師看。
      ★ 徽章維持 pointer-events:none(標籤不是按鈕);簡歷從選單那顆鈕開。
@@ -268,6 +268,7 @@ window.psPing('');
 <style>#appVerSheet[hidden]{display:none!important}</style>
 <div id="appVerSheet" hidden style="position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,'Noto Sans TC',sans-serif">
   <div style="max-width:460px;width:100%;max-height:72vh;overflow-y:auto;background:#101a33;border:1px solid #33407a;border-radius:12px;padding:16px 18px;color:#e8ecff;box-shadow:0 18px 50px rgba(0,0,0,.45)">
+    <button type="button" id="appVerX" aria-label="關閉" title="關閉" onclick="document.getElementById('appVerSheet').hidden=true" style="position:sticky;top:0;float:right;z-index:1;width:36px;height:36px;min-height:0;margin:-6px -8px 4px 8px;padding:0;font:inherit;font-size:18px;line-height:1;color:#e8ecff;background:#2a356b;border:1px solid #3a4a8b;border-radius:50%;cursor:pointer">✕</button>
     <h3 style="margin:0 0 4px;font-size:16px">🏷️ 改版簡歷</h3>
     <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#a9b4e0">每一版新增了什麼,白話寫給家長與老師看。前幾版都列在下面,最新的在最上面。</p>
     <ol id="appVerList" style="margin:0;padding-left:18px;font-size:13px;line-height:1.85"></ol>
@@ -278,6 +279,11 @@ window.psPing('');
 (function () {
   // 最新的放最前面。改版只要在這裡插一筆。
   var APP_VERSIONS = [
+    {
+      "v": "v5",
+      "d": "2026-12-09",
+      "t": "簡歷視窗右上角多一個 ✕,手機橫著看時不用往下捲也能關掉。玩法沒有變。"
+    },
     {
       "v": "v4",
       "d": "2026-12-09",
