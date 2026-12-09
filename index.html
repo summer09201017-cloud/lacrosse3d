@@ -135,6 +135,9 @@
           </div>
 
           <p class="home-hint">進攻:A/D(或 ←→)移位、W/S 調角度,按住空白鍵蓄力、放開射門——瞄準球門死角!防守:輪到對手射門時,用 <b>A/D 左右移動守門員</b>把球擋下來。側板會反彈,可以打折射球!進球多者勝。</p>
+          <p class="ver-note-row" style="margin:.7rem 0 0;text-align:center">
+            <button type="button" id="appVerOpen" style="font:inherit;font-size:.82rem;line-height:1.2;padding:.5rem 1rem;min-height:40px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;opacity:.65;cursor:pointer">🏷️ 改版簡歷・看看前幾版做了什麼</button>
+          </p>
           <button class="start-button" id="startMatchButton">開始比賽</button>
         </div>
       </div>
@@ -257,7 +260,73 @@ window.psPing('');
 
 <!-- 🏷 版本號徽章(0831 VT1 批次;game-must-haves 第七件)。
      ★ 本站沒有 sw.js ⇒ 靜態版號:改版時要手動 bump 這行(vN+日期)。 -->
-<div id="appVerBadge" style="position:fixed;right:6px;bottom:4px;font-size:11px;line-height:1;opacity:.55;z-index:2147483000;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-family:system-ui,sans-serif">🏷️ 版本 v1(2026-08-31)</div>
+<div id="appVerBadge" style="position:fixed;right:6px;bottom:4px;font-size:11px;line-height:1;opacity:.55;z-index:2147483000;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-family:system-ui,sans-serif">🏷️ 版本 v4(2026-12-09)</div>
+<!-- 🏷 改版簡歷(VT2 2026-09-16 補齊 game-must-haves ⑦ 的下半件)。
+     徽章只回答「我開到哪一版」,這一份回答「每一版做了什麼」——寫給家長與老師看。
+     ★ 徽章維持 pointer-events:none(標籤不是按鈕);簡歷從選單那顆鈕開。
+     ★ 改版時在 APP_VERSIONS 最前面插一筆就好。 -->
+<style>#appVerSheet[hidden]{display:none!important}</style>
+<div id="appVerSheet" hidden style="position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,'Noto Sans TC',sans-serif">
+  <div style="max-width:460px;width:100%;max-height:72vh;overflow-y:auto;background:#101a33;border:1px solid #33407a;border-radius:12px;padding:16px 18px;color:#e8ecff;box-shadow:0 18px 50px rgba(0,0,0,.45)">
+    <h3 style="margin:0 0 4px;font-size:16px">🏷️ 改版簡歷</h3>
+    <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#a9b4e0">每一版新增了什麼,白話寫給家長與老師看。前幾版都列在下面,最新的在最上面。</p>
+    <ol id="appVerList" style="margin:0;padding-left:18px;font-size:13px;line-height:1.85"></ol>
+    <button type="button" id="appVerClose" style="margin-top:14px;width:100%;min-height:44px;font:inherit;color:#e8ecff;background:#2a356b;border:1px solid #3a4a8b;border-radius:8px;cursor:pointer">關閉</button>
+  </div>
+</div>
+<script>
+(function () {
+  // 最新的放最前面。改版只要在這裡插一筆。
+  var APP_VERSIONS = [
+    {
+      "v": "v4",
+      "d": "2026-12-09",
+      "t": "選單多一顆「🏷️ 改版簡歷」鈕。以前畫面右下角只看得到版本號,卻看不到那一版到底做了什麼;現在點開就有這一份清單,家長和老師可以知道每次更新孩子多了哪些東西可以玩。玩法沒有變。(版本號從 v1 一次跳到 v4,是因為前面兩次更新當時沒有改版本號,這裡補記成 v2、v3。)"
+    },
+    {
+      "v": "v3",
+      "d": "2026-09-07",
+      "t": "可以像 App 一樣裝到手機主畫面,圖示也換成專屬的小圖,而且從主畫面打開時會直接橫著放。"
+    },
+    {
+      "v": "v2",
+      "d": "2026-09-06",
+      "t": "手機直向的時候會先提示「請把手機轉成橫向」,轉過來以後按一下 ⛶ 就把瀏覽器的網址列收起來,整片螢幕都是球場。"
+    },
+    {
+      "v": "v1",
+      "d": "2026-07-26",
+      "t": "3D 袋棍球開張(2028 洛杉磯奧運的新項目):綠色草地球場、橘色的橡膠球,球棍前端是白框加網面;球可以滑行、也可以高高吊起來傳,有單人練習、對戰電腦、雙人同機三種玩法,射門的人要瞄準、蓄力,守門的人用左右鍵把球擋下來,配上 11 句像真人播報員的聲音。"
+    }
+  ];
+  var sheet = document.getElementById('appVerSheet');
+  var list = document.getElementById('appVerList');
+  var closeBtn = document.getElementById('appVerClose');
+  if (!sheet || !list || !closeBtn) return;
+  var esc = function (x) {
+    return String(x).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; });
+  };
+  list.innerHTML = APP_VERSIONS.map(function (r) {
+    return '<li style="margin-bottom:.5em"><b>' + esc(r.v) + '</b>(' + esc(r.d) + '):' + esc(r.t) + '</li>';
+  }).join('');
+  function openSheet() { sheet.hidden = false; }
+  function shutSheet() { sheet.hidden = true; }
+  window.__openVersionSheet = openSheet;
+  window.__appVersion = APP_VERSIONS[0].v + '(' + APP_VERSIONS[0].d + ')';
+  // ★ 開簡歷那顆鈕**不一定在本段程式之前**就被解析完(--trigger=fixed 的 anchor 常在徽章後面)。
+  //   直接 getElementById 會拿到 null,鈕就變成按了沒反應——而且靜態檢查全綠、截圖也看不出來。
+  //   ⇒ 還在解析中就等 DOMContentLoaded 再綁。
+  function bindOpener() {
+    var b = document.getElementById('appVerOpen');
+    if (b) b.addEventListener('click', openSheet);
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', bindOpener);
+  else bindOpener();
+  closeBtn.addEventListener('click', shutSheet);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) shutSheet(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) shutSheet(); });
+})();
+</script>
 <script>
 ;(function(){var b=document.getElementById('appVerBadge');if(!b)return;b.style.transition='opacity .8s';setTimeout(function(){b.style.opacity='0';setTimeout(function(){b.style.display='none'},900)},10000)})();
 </script>
